@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="深游图">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>深游图 1.0.1 · 发现深圳好玩的地方</title>
+  <style>
+    :root{--ink:#20352e;--muted:#718078;--paper:#f4f0e5;--card:#fffdf7;--green:#dce8c5;--green2:#c8dba9;--water:#b9dfe0;--orange:#f28b52;--yellow:#f7cc62;--line:#d9ddcc;--shadow:0 14px 38px #27392a1c}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold","Microsoft YaHei",system-ui,sans-serif}
+    button{font:inherit;color:inherit} .app{max-width:1500px;margin:auto;padding:22px 28px 30px;min-height:100vh;display:flex;flex-direction:column;gap:18px;padding-top:max(22px,env(safe-area-inset-top));padding-bottom:max(30px,env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{display:grid;place-items:center;width:46px;height:46px;flex:none}.brand-mark img{width:100%;height:100%;object-fit:contain;border-radius:13px}
+    h1{font-size:21px;line-height:1.1;margin:0;font-weight:850;letter-spacing:.02em}.eyebrow{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-top:4px}.header-right{display:flex;align-items:center;gap:9px}.live-chip,.weather{border:1.5px solid var(--ink);border-radius:999px;background:var(--card);padding:8px 12px;font-size:12px;font-weight:750;white-space:nowrap}.live-dot{display:inline-block;width:7px;height:7px;background:#7bb66a;border-radius:50%;margin-right:6px;box-shadow:0 0 0 3px #7bb66a2c}.install-app{border:1.5px solid var(--ink);border-radius:999px;background:var(--ink);color:#fffdf7;padding:9px 13px;font-weight:800;font-size:12px;cursor:pointer}.install-app[hidden]{display:none}
+    main{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:18px;flex:1;min-height:650px}.map-column{min-width:0;display:flex;flex-direction:column;gap:14px}.map-shell{position:relative;overflow:hidden;border:2px solid var(--ink);border-radius:28px;background:#c4e7e4;box-shadow:5px 6px 0 var(--ink);isolation:isolate;min-height:640px}
+    .map-top{position:absolute;z-index:3;left:20px;right:20px;top:18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.map-title,.map-tools{pointer-events:auto}.map-title{background:var(--card);border:1.5px solid var(--ink);border-radius:15px;padding:10px 14px;box-shadow:3px 3px 0 #20352e25}.map-title strong{display:block;font-size:17px}.map-title span{font-size:11px;color:var(--muted);font-weight:700}.map-tools{display:flex;gap:8px}.tool{width:40px;height:40px;border:1.5px solid var(--ink);border-radius:13px;background:var(--card);font-size:18px;box-shadow:2px 2px 0 #20352e25;cursor:pointer;transition:transform .15s}.tool:hover{transform:translateY(-2px)}
+    .terrain{position:absolute;inset:0;width:100%;height:100%;transform-origin:center;transition:transform .3s}.land{fill:#dfe9c4;stroke:var(--ink);stroke-width:5;stroke-linejoin:round}.district{fill:none;stroke:#91ad7b;stroke-width:2;stroke-dasharray:5 7;opacity:.7}.park{fill:#c4dda5;stroke:#7b9d69;stroke-width:1.5}.road{fill:none;stroke:#fff8dd;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}.road-edge{fill:none;stroke:#c0ae79;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}.road-small{fill:none;stroke:#f8f2d9;stroke-width:5;stroke-linecap:round;opacity:.9}.rail{fill:none;stroke:#e98c55;stroke-width:3;stroke-dasharray:10 7;opacity:.85}.sea-wave{fill:none;stroke:#fff;stroke-width:2;opacity:.5}.district-label{font-size:14px;font-weight:850;fill:#69835d;letter-spacing:2px;opacity:.9}.map-note{font-size:11px;fill:#548589;font-weight:750;letter-spacing:1px}#pins{position:absolute;inset:0;transform-origin:center;transition:transform .3s;pointer-events:none}.map-pin{position:absolute;z-index:2;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;transition:transform .18s;animation:bob 3.2s ease-in-out infinite;pointer-events:auto}.map-pin:nth-of-type(2n){animation-delay:-1.2s}.map-pin:hover,.map-pin.selected{transform:translate(-50%,-58%) scale(1.08);z-index:4}.pin-art{height:48px;min-width:48px;padding:0 8px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:18px 18px 18px 6px;background:var(--yellow);box-shadow:3px 4px 0 var(--ink);font-size:24px;position:relative}.map-pin[data-category="culture"] .pin-art{background:#f3a776}.map-pin[data-category="nature"] .pin-art{background:#a9d39b}.map-pin[data-category="city"] .pin-art{background:#a7d5dc}.pin-name{display:block;margin-top:7px;padding:4px 8px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);font-size:11px;font-weight:850;white-space:nowrap;box-shadow:2px 2px 0 #20352e24}.map-pin.selected .pin-name{background:var(--ink);color:#fffdf7}.north{position:absolute;right:24px;bottom:23px;z-index:2;font-weight:900;text-align:center;font-size:12px}.north b{display:block;font-size:24px}.map-scale{position:absolute;left:22px;bottom:24px;font-size:10px;color:#527b7c;font-weight:800;letter-spacing:.08em}.map-caption{position:absolute;z-index:2;left:50%;bottom:19px;transform:translateX(-50%);font-size:10px;color:#527b7c;white-space:nowrap}
+    aside{display:flex;flex-direction:column;gap:14px;min-width:0}.detail-card{background:var(--card);border:2px solid var(--ink);border-radius:24px;box-shadow:4px 5px 0 var(--ink);overflow:hidden}.detail-hero{height:190px;position:relative;display:grid;place-items:center;background:linear-gradient(150deg,#f8ce72,#f39b62 65%,#ec795c);overflow:hidden}.hero-sun{position:absolute;width:126px;height:126px;border-radius:50%;background:#ffe4a0;right:25px;top:18px;opacity:.85}.hero-shape{position:relative;z-index:1;font-size:92px;filter:drop-shadow(3px 5px 0 #20352e30);animation:float 4s ease-in-out infinite}.hero-burst{position:absolute;left:20px;top:20px;font-size:30px;color:#fff8d8;transform:rotate(-12deg)}.hero-label{position:absolute;bottom:12px;left:15px;padding:5px 9px;background:#fffdf7dd;border:1px solid var(--ink);border-radius:999px;font-size:10px;font-weight:850;letter-spacing:.08em}.detail-body{padding:17px 18px 18px}.detail-kicker{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:750}.tag{background:#e6efda;padding:5px 9px;border-radius:999px;color:#4e704d}.detail-body h2{font-size:23px;margin:9px 0 5px;letter-spacing:.01em}.address{font-size:12px;color:#68766f;margin:0 0 12px;line-height:1.55}.description{font-size:13px;line-height:1.7;margin:0;color:#46584f}.detail-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:11px;color:var(--muted)}.external{color:#426f58;text-decoration:none;font-weight:800}.external:hover{text-decoration:underline}
+    .poi-list{padding:13px 14px 14px}.list-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.list-head h3{font-size:13px;margin:0}.list-head span{font-size:10px;color:var(--muted)}.poi-scroll{display:grid;grid-template-columns:1fr 1fr;gap:7px}.poi-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 8px;border:1px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;transition:background .15s,border-color .15s}.poi-row:hover,.poi-row.active{background:#f2f3e7;border-color:#7e9a6a}.poi-emoji{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#eceddd;font-size:15px;flex:none}.poi-row span:last-child{font-size:10px;font-weight:800;line-height:1.25}.footer-note{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;padding:0 4px}.footer-note strong{color:var(--ink)}
+    .city-map3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}.city-map3d:active{cursor:grabbing}.terrain,#pins{display:none!important}.map-help{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 120px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 11px;border:1px solid #527b7c55;border-radius:999px;background:#fffdf7e8;color:#476d6d;font-size:10px;font-weight:800;pointer-events:none}.map-loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 14px;background:#fffdf0e8;border-radius:12px;color:#38534b;font-size:12px;font-weight:800;z-index:2}.map-loading[hidden]{display:none}
+    .display-dock{background:var(--card);border:2px solid var(--ink);border-radius:22px;box-shadow:4px 5px 0 var(--ink);overflow:hidden}.display-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;padding:13px 16px;cursor:pointer;text-align:left}.display-toggle strong{font-size:15px}.display-toggle span{font-size:11px;color:var(--muted);font-weight:700}.display-toggle .chevron{font-size:17px;color:var(--ink);transition:transform .2s}.display-toggle[aria-expanded="true"] .chevron{transform:rotate(180deg)}.display-panel{border-top:1px solid var(--line);padding:13px 15px 15px}.display-panel[hidden]{display:none}.display-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.display-group{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:43px;padding:7px 9px;background:#f8f7ee;border:1px solid var(--line);border-radius:13px}.display-group label{font-size:11px;font-weight:800;line-height:1.25}.switch{position:relative;width:38px;height:22px;flex:none;border:1.5px solid #819187;border-radius:999px;background:#d5d9d1;padding:0;cursor:pointer;transition:background .18s,border-color .18s}.switch::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 3px #20352e35;transition:transform .18s}.switch[aria-checked="true"]{background:#7eae65;border-color:#567a47}.switch[aria-checked="true"]::after{transform:translateX(16px)}.natural-filters{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}.filter-tabs{display:flex;gap:8px;flex-wrap:wrap}.filter-tab,.filter-chip{border:1px solid #cbd3c3;border-radius:999px;background:#fffdf7;padding:7px 11px;font-size:11px;font-weight:800;cursor:pointer}.filter-tab[aria-pressed="true"],.filter-chip.active{background:var(--ink);border-color:var(--ink);color:#fffdf7}.filter-options{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.filter-options[hidden]{display:none}.filter-chip{padding:6px 10px}.display-hint{margin:10px 2px 0;color:var(--muted);font-size:10px;line-height:1.55}.empty-list{grid-column:1/-1;padding:13px 8px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6}.empty-detail{min-height:340px;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}.empty-detail strong{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+    @keyframes bob{0%,100%{margin-top:0}50%{margin-top:-5px}}@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+    @media(max-width:1020px){.app{padding:16px}.main{grid-template-columns:1fr}main{grid-template-columns:minmax(0,1fr) 280px}.map-shell{min-height:590px}}
+    @media(max-width:780px){main{display:flex;flex-direction:column;min-height:0}.map-shell{min-height:min(76vw,590px);height:570px}.detail-card{display:grid;grid-template-columns:35% 1fr}.detail-hero{height:auto;min-height:220px}.detail-body{padding:15px}.poi-scroll{grid-template-columns:repeat(3,1fr)}.map-caption{display:none}}
+    @media(max-width:520px){.app{padding:12px;gap:13px}.brand-mark{width:40px;height:40px}.header-right .weather,.header-right .live-chip{display:none}h1{font-size:18px}.map-shell{height:500px;min-height:500px;border-radius:21px}.map-top{left:12px;right:12px;top:12px}.map-title{padding:8px 10px}.map-title strong{font-size:14px}.tool{width:36px;height:36px}.map-help{font-size:9px;max-width:calc(100% - 90px);bottom:11px}.detail-card{display:block}.detail-hero{height:155px;min-height:155px}.hero-shape{font-size:72px}.hero-sun{width:100px;height:100px}.poi-scroll{grid-template-columns:1fr 1fr}.display-groups{grid-template-columns:1fr 1fr}.display-panel{padding:11px}.footer-note{font-size:10px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+  <style>
+    #recommendDialog{width:min(700px,calc(100% - 24px));max-height:min(90vh,900px);padding:0;border:2px solid var(--ink);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #17271f55;overflow:auto}#recommendDialog::backdrop{background:#17271f88;backdrop-filter:blur(3px)}.recommend-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:18px 20px 14px;background:#fffdf7f2;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}.recommend-head h2{margin:0;font-size:20px}.recommend-head p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}.recommend-close{width:34px;height:34px;border:1px solid var(--line);border-radius:11px;background:white;font-size:20px;cursor:pointer}.recommend-body{padding:16px 20px 20px}.preference-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.preference-group{min-width:0;margin:0;padding:11px 12px 12px;border:1px solid var(--line);border-radius:15px;background:#fbfaf3}.preference-group legend{padding:0 5px;font-size:12px;font-weight:850}.choice-row{display:flex;flex-wrap:wrap;gap:6px}.choice{position:relative;cursor:pointer}.choice input{position:absolute;opacity:0;pointer-events:none}.choice span{display:block;padding:6px 9px;border:1px solid #cfd5c8;border-radius:999px;background:#fffdf8;font-size:11px;font-weight:750;transition:.15s}.choice input:checked+span{background:var(--ink);border-color:var(--ink);color:white}.choice input:focus-visible+span{outline:3px solid #f2bd57;outline-offset:2px}.distance-row{display:flex;align-items:center;gap:12px}.distance-row input[type=range]{min-width:0;flex:1;accent-color:#759c5a}.distance-value{min-width:50px;text-align:right;font-size:12px;font-weight:850}.distance-all{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:750;white-space:nowrap}.distance-all input{accent-color:#678b50}.location-consent{margin:14px 0 0;padding:11px 12px;border-left:3px solid #e9b846;border-radius:8px;background:#faf3df;color:#5e5b4b;font-size:11px;line-height:1.65}.location-message{margin-top:10px;color:#9b4d2f;font-size:12px;font-weight:750;line-height:1.5}.location-message[hidden]{display:none}.recommend-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}.recommend-action{border:1.5px solid var(--ink);border-radius:12px;padding:9px 14px;background:white;font-weight:850;font-size:12px;cursor:pointer}.recommend-action.primary{background:var(--ink);color:white}.recommend-action[hidden]{display:none}.recommend-results{padding:16px 20px 20px}.recommend-summary{margin:0 0 12px;color:var(--muted);font-size:11px;line-height:1.6}.recommend-card{padding:13px;margin:0 0 10px;border:1.5px solid var(--line);border-radius:16px;background:#fffefa}.recommend-card.selected{border-color:#7d9b67;box-shadow:0 0 0 2px #dce8c5}.recommend-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.recommend-place{display:flex;gap:9px;align-items:center}.recommend-icon{font-size:24px}.recommend-place h3{margin:0;font-size:14px}.recommend-place p{margin:3px 0 0;color:var(--muted);font-size:10px}.recommend-badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.recommend-badge{padding:4px 7px;border-radius:999px;background:#eaf0df;color:#536c46;font-size:9px;font-weight:850;white-space:nowrap}.recommend-route{margin-top:11px;padding:10px 11px;border-radius:12px;background:#f4f5ed;font-size:11px;line-height:1.65}.recommend-route strong{font-size:11px}.recommend-route-meta{color:#637269}.recommend-card-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.recommend-select{border:0;background:transparent;color:#536f50;padding:4px 0;font-size:10px;font-weight:850;cursor:pointer}.recommend-nav{display:inline-block;padding:7px 10px;border-radius:10px;background:var(--ink);color:white;text-decoration:none;font-size:10px;font-weight:850}.recommend-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:10px}.recommend-links a{color:#426f58;font-weight:800}.recommend-caveat{margin:10px 0 0;color:var(--muted);font-size:10px;line-height:1.55}
+    @media(max-width:520px){#recommendDialog{width:calc(100% - 14px);max-height:94vh;border-radius:19px}.recommend-head{padding:14px 15px 12px}.recommend-head h2{font-size:18px}.recommend-body,.recommend-results{padding:13px 14px 16px}.preference-grid{grid-template-columns:1fr;gap:9px}.preference-group{padding:9px 10px 10px}.recommend-card{padding:10px}.recommend-card-head{flex-direction:column}.recommend-badges{justify-content:flex-start}.recommend-card-actions{align-items:flex-start;flex-direction:column}.recommend-nav{align-self:flex-end}}
+  </style>
+  <style>
+    :root{--ink:#24354f;--muted:#657e84;--paper:#f1ead8;--card:#fff9ec;--green:#cadcad;--green2:#adcba8;--water:#80c3c4;--orange:#d77e59;--yellow:#f1c965;--line:#d9d0b5;--shadow:0 14px 38px #20375220}
+    body{background-color:var(--paper);background-image:radial-gradient(ellipse at 10% 8%,#dfbc6c28,transparent 27%),radial-gradient(ellipse at 91% 76%,#4c9fa426,transparent 30%),repeating-linear-gradient(166deg,#37536b08 0 1px,transparent 1px 17px);background-attachment:fixed;color:var(--ink)}
+    h1,.map-title strong,.detail-body h2,.recommend-head h2{font-family:"Noto Serif SC","Songti SC","STSong",serif;letter-spacing:.03em}
+    .live-chip,.weather,.install-app,.map-title,.detail-card,.display-dock{background-color:var(--card);border-color:var(--ink);box-shadow:3px 4px 0 #25385320,0 12px 28px #2538530b}
+    .install-app{background:#263d5e;color:#fff9ec;border-color:#263d5e}
+    .map-shell{border-color:#233954;background:#245777;box-shadow:5px 6px 0 #233954,0 0 0 5px #e4d19b}
+    .map-shell::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:screen;background:repeating-linear-gradient(168deg,transparent 0 37px,#fff6d928 38px 40px,transparent 41px 77px),repeating-linear-gradient(12deg,transparent 0 73px,#224a6c20 74px 77px,transparent 78px 121px)}
+    .map-title{background:#fff9eced;border-color:#24354f;box-shadow:3px 4px 0 #1d385329}.map-title span{color:#587b82}
+    .tool{border-color:#263b57;background:#fff8e8;color:#263b57;box-shadow:2px 3px 0 #172c4533}.tool:hover{background:#f1ce72}
+    #recommendOpen{width:auto;min-width:70px;padding:0 13px;background:#f0c965;border-color:#293e5b;color:#263853;font-size:13px;font-weight:900;letter-spacing:.06em}
+    .detail-card{border-width:1.5px}.detail-hero{background:linear-gradient(145deg,#f2d47e 0%,#9ac9b2 48%,#477d91 100%)}.hero-sun{background:#ffe7a3;box-shadow:0 0 34px #fff0b570}.hero-shape{filter:drop-shadow(2px 5px 0 #203b5740)}.hero-label{background:#fff9e9e8;border-color:#354662;color:#314765}
+    .tag{background:#e4e8c8;color:#4d6b57}.external,.recommend-links a,.recommend-select{color:#317c83}
+    .display-dock{border-width:1.5px}.display-group{background:#f8f3e4;border-color:#d7cfb5}.switch[aria-checked="true"]{background:#4d9a91;border-color:#357c78}.filter-tab,.filter-chip{background:#fff9ec;border-color:#c8c8b0}.filter-tab[aria-pressed="true"],.filter-chip.active{background:#294767;border-color:#294767;color:#fff9ec}
+    .map-help{background:#fff8e9e8;border-color:#f1d48699;color:#355972;box-shadow:0 3px 12px #18364a22}.map-scale{color:#f4e7b5;text-shadow:0 1px 4px #1a4860}.north{color:#fff5ce;text-shadow:0 1px 4px #1b4055}.map-loading{background:#fff8e9ed;color:#294767}
+    #recommendDialog{border-color:#263b57;background:#fff9ec;box-shadow:0 22px 70px #172c4560}#recommendDialog::backdrop{background:#172d4c88;backdrop-filter:blur(5px)}.recommend-head{background:#fff9ecf5;border-color:#e2d8bc}.recommend-close{border-color:#c7c8b5;background:#f6f0df;color:#294767}.preference-group{background:#f8f3e4;border-color:#d9d0b5}.choice span{background:#fffaf0;border-color:#c9c8b2}.choice input:checked+span{background:#294767;border-color:#294767}.recommend-action{border-color:#294767;color:#294767;background:#fffaf0}.recommend-action.primary,.recommend-nav{background:#294767;color:#fff9ec}.recommend-badge{background:#e2e9d1;color:#4d6b57}.recommend-card{background:#fffaf0;border-color:#ddd5be}.recommend-route{background:#eef2df}.recommend-card.selected{border-color:#4c958e;box-shadow:0 0 0 2px #c8dfcf}.location-consent{border-left-color:#d8a842;background:#f6efd9;color:#5d5e51}
+    .footer-note{color:#687b7b}.footer-note strong{color:#294767}
+    @media(max-width:520px){#recommendOpen{min-width:58px;padding:0 9px;font-size:12px}.map-tools{gap:5px}.tool{width:34px;height:34px}}
+  </style>
+  <style>
+    :root{--ink:#365743;--muted:#788777;--paper:#eaf1dc;--card:#fffdf1;--green:#cce3a9;--green2:#aecd83;--water:#a8dcd4;--orange:#e79a58;--yellow:#f5d276;--line:#d7e1c5;--shadow:0 10px 28px #49634b20}
+    body{background:#eaf1dc;background-image:radial-gradient(ellipse at 20% 8%,#fff8d9c2,transparent 34%),radial-gradient(ellipse at 87% 25%,#b8e5dfa0,transparent 30%),radial-gradient(ellipse at 75% 90%,#cfe4a878,transparent 32%),repeating-linear-gradient(165deg,#71895708 0 1px,transparent 1px 20px);background-attachment:fixed;color:var(--ink);font-family:"Trebuchet MS","Microsoft YaHei",system-ui,sans-serif}
+    .app{max-width:1620px;padding:18px 24px 16px;gap:12px}
+    header{min-height:54px;padding:0 2px 10px;border-bottom:1px solid #fff9d9}.brand-mark{width:42px;height:42px}.brand-mark img{border-radius:10px}h1{font-size:20px;font-weight:850;letter-spacing:0}.eyebrow{font-size:9px;letter-spacing:.19em;color:#7a8b70}.weather,.live-chip{border:1px solid #d6e3c4;background:#fffdf1d9;border-radius:999px;color:#58705a;box-shadow:0 3px 8px #607c4d12}.install-app{border:1px solid #43694d;border-radius:999px;background:#527b54;color:#fffdf1;padding:9px 14px}
+    main{grid-template-columns:52px minmax(0,1fr) 310px;gap:15px;min-height:650px;height:calc(100vh - 150px);align-items:stretch}
+    .side-rail{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 5px;background:#fffdf1e8;border:1px solid #fff;border-radius:20px;box-shadow:0 8px 24px #617b4f18;min-height:0}
+    .rail-button{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:13px;background:transparent;color:#829078;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+    .rail-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.rail-button:hover{background:#edf4df;color:#426749}.rail-button.active{background:#dcebc5;color:#3f684a;box-shadow:inset 0 -2px 0 #b5ce94}.rail-button:focus-visible{outline:2px solid #d9a94e;outline-offset:2px}
+    .map-column{height:100%;min-height:0;gap:0}.map-shell{height:100%;min-height:640px;border:2px solid #7c9c6a;border-radius:26px;background:#a8dcd4;box-shadow:0 8px 0 #b8ce99,0 18px 38px #48674a22}
+    .map-shell::after{opacity:.09;mix-blend-mode:soft-light;background:repeating-linear-gradient(172deg,transparent 0 42px,#fff 43px 45px,transparent 46px 90px),repeating-linear-gradient(8deg,transparent 0 76px,#548e7955 77px 79px,transparent 80px 130px)}
+    .map-top{left:18px;right:18px;top:18px}.map-title{padding:13px 16px;background:#fffdf1e8;border:1px solid #ffffff;border-radius:17px;box-shadow:0 5px 14px #42634822;backdrop-filter:blur(8px);color:#365743}.map-title strong{font-family:inherit;font-size:18px;font-weight:850;letter-spacing:.01em}.map-title span{color:#70896d;font-size:10px;font-weight:700;letter-spacing:.04em}
+    .map-tools{gap:7px}.tool{width:40px;height:40px;border:1px solid #d6e2c4;border-radius:14px;background:#fffdf1;color:#456747;box-shadow:0 4px 10px #48664822;font-size:17px}.tool:hover{transform:translateY(-2px);background:#fff}.tool#recommendOpen{min-width:72px;width:auto;padding:0 14px;background:#f4d276;border:1px solid #e5c065;color:#4b6241;font-size:13px;font-weight:900;letter-spacing:.04em;box-shadow:0 4px 0 #d4ad54}
+    .map-help{background:#fffdf1e8;border:1px solid #fff;border-radius:999px;color:#52745e;box-shadow:0 4px 14px #40684a20;font-size:9px}.map-scale,.north{color:#f9f5d8;text-shadow:0 1px 5px #37685d}.map-loading{border-radius:14px;background:#fffdf1ed;color:#456747}
+    aside{height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:0 3px 8px 0;scrollbar-color:#b8babd transparent;scrollbar-width:thin}
+    .display-dock,.detail-card{border:1px solid #fff;border-radius:20px;background:#fffdf1;box-shadow:0 8px 24px #49674b1c}
+    .display-toggle{padding:15px 16px}.display-toggle strong{font-size:15px;font-weight:850;letter-spacing:.02em}.display-toggle span{font-size:10px;color:#788777}.display-toggle .chevron{color:#456747}.display-panel{padding:12px;border-top:1px solid #e3e9d5}.display-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.display-group{min-height:44px;border:1px solid #dfe8d1;border-radius:14px;background:#f4f7e9}.display-group label{font-size:10px;font-weight:750}.switch{border-radius:999px;width:36px;height:21px;border:1px solid #c1d2aa;background:#dfe6d2}.switch::after{width:13px;height:13px;top:3px;left:3px;border-radius:50%;background:white;box-shadow:0 1px 3px #425c3e2b}.switch[aria-checked="true"]{background:#78a95f;border-color:#648c50}.switch[aria-checked="true"]::after{transform:translateX(15px)}
+    .natural-filters{border-top:1px solid #dfe8d1}.filter-tab,.filter-chip{border-radius:999px;background:#f4f7e9;border-color:#d4e0c2;color:#547056}.filter-tab[aria-pressed="true"],.filter-chip.active{background:#527b54;border-color:#527b54;color:#fffdf1}.display-hint{font-size:9px;color:#788777}
+    .detail-card{overflow:hidden}.detail-hero{height:138px;min-height:138px;background:linear-gradient(135deg,#b9e2d4,#95c995 52%,#f2d17a)}.hero-sun{width:106px;height:106px;right:22px;top:12px;background:#ffe28b;opacity:.85;box-shadow:0 0 30px #fff1ad70}.hero-shape{font-size:72px;filter:drop-shadow(2px 5px 3px #49634855)}.hero-label{left:12px;bottom:10px;padding:5px 9px;border:1px solid #fff;border-radius:999px;background:#fffdf1e8;color:#426447;font-size:9px}.detail-body{padding:15px 16px}.detail-kicker{font-size:10px}.tag{border-radius:999px;background:#e5efd2;color:#55764e}.detail-body h2{font-family:inherit;font-size:21px;font-weight:900;letter-spacing:0}.address{font-size:10px;color:#738073}.description{font-size:12px;line-height:1.7;color:#4f6552}.detail-foot{font-size:9px;border-color:#e6eadb}.external,.recommend-links a,.recommend-select{color:#557d4c}
+    .empty-detail{min-height:170px;padding:20px;font-size:11px;color:#788777}.empty-detail strong{font-size:16px;color:#426447}.poi-list{padding:14px 13px}.list-head{margin-bottom:10px}.list-head h3{font-size:13px;font-weight:850}.list-head span{font-size:9px;color:#85917e}.poi-scroll{grid-template-columns:1fr;gap:5px}.poi-row{padding:7px 8px;border:0;border-bottom:1px solid #e7eddc;border-radius:12px;background:transparent}.poi-row:hover,.poi-row.active{border-color:#d6e4c4;background:#f2f7e7}.poi-emoji{width:29px;height:29px;border-radius:10px;background:#e8f0da}.poi-row span:last-child{font-size:10px;font-weight:700}
+    .footer-note{font-size:9px;color:#788777}.footer-note strong{color:#426447}
+    #recommendDialog{border:1px solid #fff;background:#fffdf1;border-radius:22px;box-shadow:0 24px 70px #3b563a44}#recommendDialog::backdrop{background:#36574377;backdrop-filter:blur(5px)}.recommend-head{background:#fffdf1;border-color:#e3ead7}.recommend-head h2{font-family:inherit;font-size:19px;font-weight:900;letter-spacing:0}.recommend-close{border:0;border-radius:12px;background:#edf3df;color:#456747}.preference-group,.recommend-card{border:1px solid #dfe8d1;border-radius:16px;background:#f7f8ed}.preference-group legend{font-size:11px}.choice span{border-radius:999px;background:#fffdf4;border-color:#d4e0c2}.choice input:checked+span{background:#527b54;border-color:#527b54}.recommend-action{border:1px solid #668653;border-radius:999px;background:#fffdf1;color:#4c6e4e}.recommend-action.primary,.recommend-nav{border-radius:999px;background:#5d8d51;color:#fffdf1}.recommend-badge{border-radius:999px;background:#e6efd5;color:#54744d}.recommend-card{background:#fffdf4}.recommend-route{border-radius:14px;background:#eff5e4}.recommend-card.selected{border-color:#81a765;box-shadow:0 0 0 2px #dcebc5}.location-consent{border-radius:14px;background:#f7f1dc;border-left-color:#edbf58;color:#5c654f}
+    #installHelp{border-color:#729263!important;border-radius:20px!important;background:#fffdf1!important;color:#365743!important;box-shadow:0 18px 44px #49634b33!important}
+    @media(max-width:1050px){.app{padding:14px}.main{grid-template-columns:1fr}main{grid-template-columns:46px minmax(0,1fr) 270px;gap:11px;height:calc(100vh - 130px)}.map-shell{min-height:600px}}
+    @media(max-width:850px){.app{padding:12px;gap:10px}main{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.side-rail{grid-row:1;flex-direction:row;justify-content:flex-start;min-height:48px;padding:5px 9px}.map-column{height:66vh;min-height:500px}.map-shell{min-height:500px}.map-top{left:12px;right:12px;top:12px}aside{height:auto;overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:0}.display-dock{grid-column:1/-1}.detail-card#detail{display:block}.detail-hero{height:120px;min-height:120px}.poi-list{min-height:180px}.poi-scroll{grid-template-columns:1fr 1fr}}
+    @media(max-width:520px){.app{padding:9px;gap:9px}header{min-height:46px;padding-bottom:8px}.brand-mark{width:36px;height:36px}h1{font-size:17px}.eyebrow{font-size:8px}.header-right .weather,.header-right .live-chip{display:none}.side-rail{min-height:44px;gap:7px}.rail-button{width:34px;height:34px}.map-column{height:62svh;min-height:455px}.map-shell{height:100%;min-height:455px;border-radius:21px}.map-title{padding:9px 10px}.map-title strong{font-size:13px}.map-title span{font-size:8px}.map-tools{gap:4px}.tool{width:31px;height:31px;font-size:14px}.tool#recommendOpen{min-width:52px;padding:0 8px;font-size:10px}.map-help{max-width:calc(100% - 68px);font-size:8px;padding:6px 8px}.map-scale{left:12px;bottom:14px}.north{right:13px;bottom:13px}.display-groups{grid-template-columns:repeat(2,minmax(0,1fr))}.display-panel{padding:9px}.display-group{padding:6px;gap:4px}.display-group label{font-size:9px}.switch{width:31px;height:18px}.switch::after{width:12px;height:12px;top:3px;left:3px}.switch[aria-checked="true"]::after{transform:translateX(13px)}aside{display:flex;flex-direction:column;gap:9px}.detail-card#detail{display:block}.detail-hero{height:118px;min-height:118px}.detail-body{padding:12px}.detail-body h2{font-size:18px}.poi-scroll{grid-template-columns:1fr 1fr}.footer-note{align-items:flex-start;gap:8px;flex-direction:column}.recommend-body,.recommend-results{padding:12px}.recommend-head{padding:12px}.recommend-head h2{font-size:16px}}
+  </style>
+  <style id="neumorphism-theme">
+    :root {
+      --ink: #4e5b70;
+      --muted: #78869a;
+      --paper: #e4e9f0;
+      --card: #e4e9f0;
+      --green: #dce6ed;
+      --green2: #cedce8;
+      --water: #bfd7e3;
+      --orange: #d89a78;
+      --yellow: #d8be79;
+      --line: #cbd3dd;
+      --shadow: 10px 10px 22px #c2c9d4, -8px -8px 20px #fff;
+      --neu-raised: 9px 9px 18px #c2c9d4, -9px -9px 18px #fff;
+      --neu-raised-small: 5px 5px 10px #c2c9d4, -5px -5px 10px #fff;
+      --neu-pressed: inset 6px 6px 12px #c2c9d4, inset -6px -6px 12px #fff;
+      --neu-pressed-small: inset 4px 4px 8px #c2c9d4, inset -4px -4px 8px #fff;
+    }
+    html, body, .app { background: var(--paper); color: var(--ink); }
+    body { font-family: "Microsoft YaHei", "Arial Rounded MT Bold", system-ui, sans-serif; }
+    button, input, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible + span {
+      outline: 2px solid #7897b1;
+      outline-offset: 3px;
+    }
+    .brand-mark {
+      border: 0;
+      border-radius: 15px;
+      background: var(--paper);
+      box-shadow: var(--neu-raised-small);
+    }
+    .brand-mark img { border-radius: 12px; }
+    .eyebrow, .detail-kicker, .address, .list-head span, .footer-note { color: var(--muted); }
+    .live-chip, .weather, .install-app {
+      border: 0;
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--neu-raised-small);
+    }
+    .live-dot { box-shadow: none; }
+    .install-app { padding: 9px 14px; }
+    .install-app:hover { color: #527b91; }
+    .install-app:active { box-shadow: var(--neu-pressed-small); }
+    .side-rail {
+      border: 0;
+      background: var(--paper);
+      box-shadow: var(--neu-raised-small);
+    }
+    .rail-button { color: #78869a; }
+    .rail-button:hover { background: var(--paper); color: #527b91; box-shadow: var(--neu-raised-small); }
+    .rail-button.active {
+      background: var(--paper);
+      color: #527b91;
+      box-shadow: var(--neu-pressed-small);
+    }
+    .rail-button:focus-visible { outline-color: #7897b1; }
+    .map-shell {
+      border: 0;
+      box-shadow: var(--neu-raised);
+    }
+    .map-title {
+      border: 0;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--neu-raised-small);
+      backdrop-filter: none;
+    }
+    .map-title span, .display-toggle span { color: var(--muted); }
+    .map-tools .tool {
+      border: 0;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--neu-raised-small);
+      transition: box-shadow .16s ease, transform .16s ease, color .16s ease;
+    }
+    .map-tools .tool:hover { background: var(--paper); color: #527b91; transform: translateY(-1px); }
+    .map-tools .tool:active { box-shadow: var(--neu-pressed-small); transform: translateY(1px); }
+    .map-tools .tool#recommendOpen {
+      min-width: 72px;
+      background: var(--paper);
+      border: 0;
+      color: #527b91;
+      box-shadow: var(--neu-raised-small);
+    }
+    .map-tools .tool#recommendOpen:active { box-shadow: var(--neu-pressed-small); }
+    .map-help {
+      border: 0;
+      background: var(--paper);
+      color: #5f7485;
+      box-shadow: var(--neu-raised-small);
+    }
+    .map-loading { background: var(--paper); color: var(--ink); box-shadow: var(--neu-raised-small); }
+    .display-dock, .detail-card {
+      border: 0;
+      background: var(--paper);
+      box-shadow: var(--neu-raised);
+    }
+    .display-toggle { color: var(--ink); }
+    .display-toggle:active { box-shadow: var(--neu-pressed-small); }
+    .display-panel { border-top: 0; }
+    .display-groups { gap: 10px; }
+    .display-group {
+      border: 0;
+      background: var(--paper);
+      box-shadow: var(--neu-raised-small);
+    }
+    .switch {
+      border: 0;
+      background: var(--paper);
+      box-shadow: var(--neu-raised-small);
+    }
+    .switch::after {
+      background: var(--paper);
+      box-shadow: 3px 3px 6px #c2c9d4, -3px -3px 6px #fff;
+    }
+    .switch[aria-checked="true"] {
+      border: 0;
+      background: var(--paper);
+      box-shadow: var(--neu-pressed-small);
+    }
+    .natural-filters { border-top: 0; }
+    .filter-tab, .filter-chip {
+      border: 0;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--neu-raised-small);
+      transition: box-shadow .16s ease, color .16s ease, transform .16s ease;
+    }
+    .filter-tab:hover, .filter-chip:hover { color: #527b91; }
+    .filter-tab:active, .filter-chip:active { box-shadow: var(--neu-pressed-small); }
+    .filter-tab[aria-pressed="true"], .filter-chip.active {
+      border: 0;
+      background: var(--paper);
+      color: #527b91;
+      box-shadow: var(--neu-pressed-small);
+    }
+    .detail-hero {
+      background: linear-gradient(145deg, #dfe8ed, #d3e0e8);
+      box-shadow: inset 5px 5px 12px #c2c9d4, inset -5px -5px 12px #fff;
+    }
+    .hero-sun { background: #d8e4e9; box-shadow: 4px 4px 10px #c2c9d4, -4px -4px 10px #fff; }
+    .hero-shape { filter: drop-shadow(2px 3px 2px #aeb9c6); }
+    .hero-label, .tag {
+      border: 0;
+      background: var(--paper);
+      color: #527b91;
+      box-shadow: var(--neu-raised-small);
+    }
+    .detail-body h2, .list-head h3 { color: var(--ink); }
+    .address, .description, .detail-foot, .list-head span { color: #68778b; }
+    .detail-foot { border-color: transparent; }
+    .external, .recommend-links a, .recommend-select { color: #527b91; }
+    .poi-row {
+      border: 0;
+      background: var(--paper);
+      box-shadow: var(--neu-raised-small);
+      transition: box-shadow .16s ease, color .16s ease;
+    }
+    .poi-row:hover { border: 0; background: var(--paper); color: #527b91; }
+    .poi-row.active { border: 0; background: var(--paper); color: #527b91; box-shadow: var(--neu-pressed-small); }
+    .poi-emoji { background: var(--paper); box-shadow: var(--neu-pressed-small); }
+    .footer-note strong { color: var(--ink); }
+    #recommendDialog {
+      border: 0;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 18px 18px 42px #aeb8c6, -12px -12px 34px #fff;
+    }
+    #recommendDialog::backdrop { background: #6f7c8d55; backdrop-filter: blur(4px); }
+    .recommend-head { background: var(--paper); border-color: transparent; }
+    .recommend-head h2 { color: var(--ink); }
+    .recommend-head p, .location-consent, .recommend-caveat { color: #68778b; }
+    .recommend-close {
+      border: 0;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--neu-raised-small);
+    }
+    .recommend-close:active { box-shadow: var(--neu-pressed-small); }
+    .preference-group, .recommend-card {
+      border: 0;
+      background: var(--paper);
+      box-shadow: var(--neu-raised-small);
+    }
+    .preference-group legend { color: var(--ink); }
+    .choice span {
+      border: 0;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--neu-raised-small);
+    }
+    .choice input:checked + span {
+      border: 0;
+      background: var(--paper);
+      color: #527b91;
+      box-shadow: var(--neu-pressed-small);
+    }
+    .choice input:focus-visible + span { outline-color: #7897b1; }
+    .distance-row input[type="range"] { accent-color: #6c91a5; }
+    .distance-value, .distance-all {
+      border: 0;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--neu-pressed-small);
+    }
+    .distance-all input { accent-color: #6c91a5; }
+    .location-consent { border: 0; background: var(--paper); box-shadow: var(--neu-pressed-small); }
+    .location-message { border: 0; background: var(--paper); box-shadow: var(--neu-pressed-small); }
+    .recommend-action, .recommend-select, .recommend-nav {
+      border: 0;
+      background: var(--paper);
+      color: #527b91;
+      box-shadow: var(--neu-raised-small);
+      transition: box-shadow .16s ease, transform .16s ease;
+    }
+    .recommend-action:hover, .recommend-select:hover, .recommend-nav:hover { background: var(--paper); }
+    .recommend-action:active, .recommend-select:active, .recommend-nav:active { box-shadow: var(--neu-pressed-small); transform: translateY(1px); }
+    .recommend-action.primary { background: var(--paper); color: #527b91; }
+    .recommend-badge { border: 0; background: var(--paper); color: #687b8e; box-shadow: var(--neu-pressed-small); }
+    .recommend-route { background: var(--paper); box-shadow: var(--neu-pressed-small); }
+    .recommend-route strong, .recommend-place h3, .recommend-summary { color: var(--ink); }
+    .recommend-route-meta, .recommend-place p { color: #68778b; }
+    .recommend-card.selected { border: 0; box-shadow: var(--neu-pressed-small); }
+    .recommend-icon { background: var(--paper); box-shadow: var(--neu-raised-small); }
+    #installHelp {
+      border: 0 !important;
+      border-radius: 22px !important;
+      background: var(--paper) !important;
+      color: var(--ink) !important;
+      box-shadow: 18px 18px 42px #aeb8c6, -12px -12px 34px #fff !important;
+    }
+    #installHelp button:not(.install-app) { color: var(--ink); }
+    @media (prefers-reduced-motion: reduce) {
+      .map-tools .tool, .filter-tab, .filter-chip, .poi-row, .recommend-action, .recommend-select, .recommend-nav { transition: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="./theme.css?v=1.0.1">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true"><img src="icons/icon-192.png" alt=""></div><div><h1>深游图</h1><div class="eyebrow">SHENZHEN CITY QUEST</div></div></div>
+      <div class="header-right"><div class="weather">⌖　深圳 · 全区地图</div><div class="count-pill"><span id="visibleCount">0</span> 个地点</div><button id="installButton" class="install-app" type="button" hidden>⬇ 安装</button></div>
+    </header>
+    <main>
+      <nav class="side-rail" aria-label="快速导航">
+        <button class="rail-button active" id="railMap" type="button" aria-label="返回地图" title="地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.4"/></svg></button>
+        <button class="rail-button" id="railCategories" type="button" aria-label="打开地点分类" title="地点分类"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+        <button class="rail-button" id="railRecommend" type="button" aria-label="开始偏好推荐" title="出发"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/><path d="M5 11v8h8"/></svg></button>
+        <button class="rail-button" id="railReset" type="button" aria-label="重置地图视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg></button>
+      </nav>
+      <div class="map-column">
+      <section class="map-shell" id="map" aria-label="深圳市立体探索地图">
+        <div class="map-top"><div class="map-title"><strong>深圳 · 城市冒险地图</strong><span>真实区界　·　起伏地形</span></div><div class="map-tools"><button class="tool" id="recommendOpen" type="button" aria-label="根据偏好推荐地点和路线" title="按偏好推荐">出发</button><button class="tool" id="zoomIn" type="button" aria-label="放大地图">＋</button><button class="tool" id="zoomOut" type="button" aria-label="缩小地图">－</button><button class="tool" id="resetMap" type="button" aria-label="恢复地图视角">⤢</button></div></div>
+        <svg class="terrain" id="terrain" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="深圳市和珠江口海岸示意地图">
+          <defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#fff" opacity=".42"/></pattern><filter id="soft"><feGaussianBlur stdDeviation=".7"/></filter></defs>
+          <rect width="1000" height="700" fill="#b9dfe0"/><rect width="1000" height="700" fill="url(#dots)"/>
+          <path class="land" d="M109 168 Q153 130 215 139 L273 126 323 148 374 128 421 149 480 137 529 159 590 146 641 164 692 157 746 181 790 170 833 202 886 210 917 246 901 286 928 324 910 367 883 389 873 431 844 455 821 501 789 525 766 576 724 610 682 612 644 585 604 587 578 551 530 536 509 500 473 485 446 448 401 444 371 413 328 407 308 373 269 357 241 318 197 300 166 267 128 252 96 216 Z"/>
+          <path fill="#a8d8d5" stroke="#6ba8a2" stroke-width="2" d="M106 169 Q80 181 68 215 Q83 238 119 232 L152 206Z"/><path fill="#a8d8d5" stroke="#6ba8a2" stroke-width="2" d="M132 275 Q81 306 72 358 Q103 371 148 347 L177 307Z"/><path fill="#a8d8d5" stroke="#6ba8a2" stroke-width="2" d="M177 375 Q126 402 133 443 Q171 457 212 424Z"/>
+          <path class="district" d="M205 155 Q234 238 284 352 L318 399 M328 145 Q344 242 355 410 M467 145 Q448 246 469 483 M583 151 Q550 246 548 540 M710 169 Q667 266 682 608 M824 200 Q763 315 782 527"/>
+          <path class="park" d="M260 204 Q290 178 319 198 Q329 226 305 249 Q277 248 260 229Z"/><path class="park" d="M483 205 Q512 182 540 199 Q553 221 528 244 Q499 243 483 225Z"/><path class="park" d="M620 290 Q649 271 673 290 Q680 314 654 330 Q628 326 620 307Z"/><path class="park" d="M382 349 Q410 329 432 348 Q436 370 411 383 Q390 376 382 359Z"/><path class="park" d="M710 469 Q736 449 759 465 Q765 489 741 503 Q718 496 710 479Z"/>
+          <path class="road-edge" d="M173 294 C300 275 371 322 491 318 S675 350 840 322"/><path class="road" d="M173 294 C300 275 371 322 491 318 S675 350 840 322"/>
+          <path class="road-edge" d="M254 206 C302 276 312 359 362 430 S425 491 473 515"/><path class="road" d="M254 206 C302 276 312 359 362 430 S425 491 473 515"/>
+          <path class="road-edge" d="M596 189 C578 259 603 324 635 374 S700 443 728 503"/><path class="road" d="M596 189 C578 259 603 324 635 374 S700 443 728 503"/>
+          <path class="road-small" d="M214 243 Q336 223 434 267 M337 371 Q438 400 527 384 M535 237 Q644 250 767 229 M453 433 Q551 456 634 433 M704 365 Q794 382 850 359 M313 180 Q357 244 378 290 M764 271 Q729 330 735 418"/>
+          <path class="rail" d="M175 309 C300 290 375 338 493 332 S672 364 844 336"/>
+          <text class="district-label" x="200" y="181">宝安</text><text class="district-label" x="284" y="295">南山</text><text class="district-label" x="445" y="280">福田</text><text class="district-label" x="565" y="282">罗湖</text><text class="district-label" x="679" y="253">龙华</text><text class="district-label" x="778" y="330">龙岗</text><text class="district-label" x="835" y="411">盐田</text><text class="district-label" x="727" y="535">大鹏</text><text class="district-label" x="456" y="405">龙华</text><text class="district-label" x="357" y="184">光明</text><text class="district-label" x="728" y="436">坪山</text>
+          <text class="map-note" x="36" y="288" transform="rotate(-72 36 288)">珠江口　·　湾区海风</text><text class="map-note" x="254" y="602">深圳湾　·　向海而行</text>
+          <path class="sea-wave" d="M44 470q22-12 44 0t44 0m-96 20q22-12 44 0t44 0m672-14q22-12 44 0t44 0m-56 20q22-12 44 0t44 0"/>
+          <g fill="#fff7dc" stroke="#20352e" stroke-width="2"><path d="M360 257l5 11 12 1-9 8 3 12-11-6-10 6 2-12-9-8 12-1z"/><path d="M673 328l4 9 10 1-7 6 2 10-9-5-9 5 2-10-7-6 10-1z"/><path d="M807 474l4 9 10 1-7 6 2 10-9-5-9 5 2-10-7-6 10-1z"/></g>
+          <g transform="translate(85 548)" fill="#fff9e8" stroke="#568e8e" stroke-width="2"><path d="M0 20q31 5 58 0l-8 12H10Z"/><path d="M27 1v19H8z"/><path d="M30 5l18 14H30z"/></g>
+        </svg>
+        <canvas id="cityMap3D" class="city-map3d" tabindex="0" role="img" aria-label="可旋转的深圳三维地形与九区边界地图；方向键旋转，正负键缩放">正在载入深圳三维地形…</canvas>
+        <div id="pins" aria-label="热门地点"></div><div class="map-loading" id="mapLoading" role="status">正在载入真实地形…</div>
+        <div class="map-scale">地形高程　·　区界示意</div>        <div class="map-help">拖动旋转　·　滚轮缩放　·　双击放大</div><div class="north" id="northCompass" aria-hidden="true"><b>↑</b>N</div>
+      </section>
+      </div>
+      <aside>
+        <section class="display-dock" aria-label="地图地点显示筛选">
+          <button id="displayToggle" class="display-toggle" type="button" aria-expanded="false" aria-controls="displayPanel"><strong>探索地点</strong><span>筛选地点分类　⌄</span></button>
+          <div class="display-panel" id="displayPanel" hidden>
+            <div class="display-groups" id="displayGroups"></div>
+            <div class="natural-filters" id="naturalFilters" hidden>
+              <div class="filter-tabs"><button class="filter-tab" type="button" data-filter-tab="management" aria-pressed="false">管理类型</button><button class="filter-tab" type="button" data-filter-tab="environment" aria-pressed="false">环境标签</button></div>
+              <div class="filter-options" id="managementOptions" hidden></div>
+              <div class="filter-options" id="environmentOptions" hidden></div>
+            </div>
+            <p class="display-hint" id="displayHint">打开类别开关后，地图会显示该类地点；不同类别可同时显示。</p>
+          </div>
+        </section>
+        <section class="detail-card" id="detail" aria-live="polite"></section>
+        <section class="detail-card poi-list"><div class="list-head"><h3>人气打卡点</h3><span>选择地点快速探索</span></div><div class="poi-scroll" id="poiList"></div></section>
+      </aside>
+    </main>
+    <button id="drawerScrim" class="drawer-scrim" type="button" aria-label="关闭地点分类" hidden></button>
+    <nav class="bottom-bar" aria-label="主要操作">
+      <button class="main-cta" id="openCategoryDrawer" type="button"><span aria-hidden="true">⌖</span> 开始探索</button>
+      <div class="secondary-row">
+        <button class="sec-btn" id="openRecommendations" type="button"><span aria-hidden="true">✦</span> 按偏好推荐</button>
+        <button class="sec-btn" id="openPopularPlaces" type="button"><span aria-hidden="true">☷</span> 人气地点</button>
+      </div>
+    </nav>
+    <footer class="footer-note"><span><strong>深游图</strong>　把城市逛成一场冒险</span><span>数据来源：<a href="https://geo.datav.aliyun.com/areas_v3/bound/440300_full.json" target="_blank" rel="noreferrer">行政区 GeoAtlas</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noreferrer">Mapzen 地形</a> · 非导航</span></footer>
+  </div>
+  <dialog id="installHelp" style="max-width:360px;border:2px solid #20352e;border-radius:20px;padding:22px;background:#fffdf7;color:#20352e;box-shadow:0 14px 38px #27392a33"><form method="dialog"><button aria-label="关闭" style="float:right;border:0;background:none;font-size:20px">×</button><h2 style="margin:0 0 10px;font-size:18px">把深游图装进设备</h2><p id="installHelpText" style="font-size:14px;line-height:1.7;margin:0 0 16px"></p><button class="install-app" type="submit">知道了</button></form></dialog>
+  <dialog id="recommendDialog" aria-labelledby="recommendTitle">
+    <div class="recommend-head"><div><h2 id="recommendTitle">按你的偏好规划一程</h2><p>选“都可以”可跳过该项；系统会给出至少 3 个地点和路线方案。</p></div><button class="recommend-close" id="recommendClose" type="button" aria-label="关闭">×</button></div>
+    <form id="recommendForm" class="recommend-body">
+      <div class="preference-grid">
+        <fieldset class="preference-group"><legend>想体验什么</legend><div class="choice-row"><label class="choice"><input type="radio" name="experience" value="美食"><span>美食</span></label><label class="choice"><input type="radio" name="experience" value="风景"><span>风景</span></label><label class="choice"><input type="radio" name="experience" value="精神文化"><span>精神文化</span></label><label class="choice"><input type="radio" name="experience" value="都可以" checked><span>都可以</span></label></div></fieldset>
+        <fieldset class="preference-group"><legend>人流偏好</legend><div class="choice-row"><label class="choice"><input type="radio" name="crowd" value="人流密集"><span>人流密集</span></label><label class="choice"><input type="radio" name="crowd" value="人流稀疏"><span>人流稀疏</span></label><label class="choice"><input type="radio" name="crowd" value="都可以" checked><span>都可以</span></label></div></fieldset>
+        <fieldset class="preference-group"><legend>室内 / 室外</legend><div class="choice-row"><label class="choice"><input type="radio" name="setting" value="室外"><span>室外</span></label><label class="choice"><input type="radio" name="setting" value="室内"><span>室内</span></label><label class="choice"><input type="radio" name="setting" value="都可以" checked><span>都可以</span></label></div></fieldset>
+        <fieldset class="preference-group"><legend>费用偏好</legend><div class="choice-row"><label class="choice"><input type="radio" name="price" value="免费"><span>免费</span></label><label class="choice"><input type="radio" name="price" value="收费"><span>收费</span></label><label class="choice"><input type="radio" name="price" value="都可以" checked><span>都可以</span></label></div></fieldset>
+        <fieldset class="preference-group"><legend>谁去</legend><div class="choice-row"><label class="choice"><input type="radio" name="party" value="自己"><span>自己</span></label><label class="choice"><input type="radio" name="party" value="和朋友"><span>和朋友</span></label><label class="choice"><input type="radio" name="party" value="和家人"><span>和家人</span></label><label class="choice"><input type="radio" name="party" value="都可以" checked><span>都可以</span></label></div></fieldset>
+        <fieldset class="preference-group"><legend>出行方式</legend><div class="choice-row"><label class="choice"><input type="radio" name="mode" value="步行"><span>步行</span></label><label class="choice"><input type="radio" name="mode" value="骑行"><span>骑行</span></label><label class="choice"><input type="radio" name="mode" value="公交"><span>公交</span></label><label class="choice"><input type="radio" name="mode" value="驾车"><span>驾车</span></label><label class="choice"><input type="radio" name="mode" value="都可以" checked><span>都可以</span></label></div></fieldset>
+        <fieldset class="preference-group"><legend>想去多远 <span style="font-weight:500;color:var(--muted)">(直线距离)</span></legend><div class="distance-row"><input id="maxDistance" name="distance" type="range" min="1" max="80" step="1" value="15" aria-label="最远直线距离"><output class="distance-value" id="distanceValue" for="maxDistance">15 公里</output><label class="distance-all"><input id="distanceAny" type="checkbox" checked>都可以</label></div></fieldset>
+      </div>
+      <p class="location-consent">点击“确定”后，浏览器会询问是否允许获取当前位置，仅用于本次距离排序。位置不会由深游图上传或保存；如果你点击“打开高德路线”，起点坐标会随路线链接发送给高德地图。也可在定位失败时改用市民中心作为示例起点。</p>
+      <p class="location-message" id="locationMessage" role="status" hidden></p>
+      <div class="recommend-actions"><button id="manualStart" class="recommend-action" type="button" hidden>从市民中心开始</button><button class="recommend-action primary" id="recommendSubmit" type="submit">确定并获取位置</button></div>
+    </form>
+    <section id="recommendResults" class="recommend-results" hidden aria-live="polite"></section>
+  </dialog>
+  <script src="./data/map-data.js"></script>
+  <script src="./vendor/d3-array.min.js"></script>
+  <script src="./vendor/d3-geo.min.js"></script>
+  <script>
+    const places=[
+      {id:'world',name:'世界之窗',district:'南山区',category:'culture',displayGroup:'culture',icon:'🎡',lon:113.972981,lat:22.534662,address:'南山区深南大道9037号',description:'以世界著名景观微缩模型、主题演艺和节庆活动为特色的大型主题公园。',type:'主题公园',tip:'热门地标'},
+      {id:'oct',name:'欢乐海岸',district:'南山区',category:'city',displayGroup:'mall',icon:'🎭',lon:113.989965,lat:22.521866,address:'南山区白石路东8号',description:'集合购物、餐饮、演艺和滨水休闲的开放式商业街区。',type:'商业休闲街区',tip:'夜游推荐'},
+      {id:'talent',name:'深圳湾公园',district:'南山区',category:'nature',displayGroup:'natural',managementTypes:['城市公园（综合或专类）'],environmentTags:['河口红树林与湿地'],icon:'🌴',lon:113.972602,lat:22.518968,address:'南山区滨海大道',description:'沿深圳湾岸线延伸的滨海公园，可散步、骑行、观鸟和远眺海湾。',type:'城市公园（综合或专类）',tip:'海岸漫步'},
+      {id:'civic',name:'市民中心',district:'福田区',category:'culture',displayGroup:'culture',icon:'🏛️',lon:114.0560,lat:22.5430,address:'福田区福中三路',description:'福田中心区的重要公共建筑群，位于深圳城市中轴线北端。',type:'公共文化地标',tip:'中心城区'},
+      {id:'pingan',name:'平安金融中心',district:'福田区',category:'city',displayGroup:'company',icon:'🏙️',lon:114.055674,lat:22.533074,address:'福田区益田路5033号',description:'平安集团总部所在的超高层建筑，也是福田中心区醒目的城市地标。',type:'企业总部地标',tip:'城市天际线'},
+      {id:'lianhua',name:'莲花山公园',district:'福田区',category:'nature',displayGroup:'natural',managementTypes:['城市公园（综合或专类）'],environmentTags:['山地森林'],icon:'🌳',lon:114.058673,lat:22.553594,address:'福田区红荔路6030号',description:'中心城区的山体公园，以开阔草坪、林荫步道和城市眺望景观闻名。',type:'城市公园（综合或专类）',tip:'城市绿洲'},
+      {id:'dafen',name:'大芬油画村',district:'龙岗区',category:'culture',displayGroup:'culture',icon:'🎨',lon:114.136236,lat:22.609661,address:'龙岗区布吉街道大芬村',description:'以画廊、工作室和艺术街巷闻名的艺术文化片区。',type:'艺术文化街区',tip:'文艺漫游'},
+      {id:'dameisha',name:'大梅沙海滨公园',district:'盐田区',category:'nature',displayGroup:'natural',managementTypes:['城市公园（综合或专类）'],environmentTags:['滨海沙滩'],icon:'🏖️',lon:114.307954,lat:22.592429,address:'盐田区盐梅路105号',description:'面向大鹏湾的滨海公园，沙滩、海岸步道与海湾景观相连。',type:'城市公园（综合或专类）',tip:'海风目的地'},
+      {id:'fortress',name:'大鹏所城',district:'大鹏新区',category:'culture',displayGroup:'culture',icon:'🏯',lon:114.512449,lat:22.595213,address:'大鹏新区鹏城社区',description:'保存着古城街巷和历史建筑风貌的文化遗产片区。',type:'历史文化场所',tip:'古城探索'},
+      {id:'wutong',name:'梧桐山风景名胜区',district:'罗湖区',category:'nature',displayGroup:'natural',managementTypes:['风景名胜区','森林公园'],environmentTags:['山地森林'],icon:'⛰️',lon:114.214689,lat:22.577706,address:'罗湖区梧桐山风景区',description:'深圳代表性山地景区，梧桐山主峰与森林步道构成城市东部山野景观。',type:'风景名胜区 · 森林公园',tip:'城市最高峰'},
+      {id:'futian-reserve',name:'福田红树林自然保护区',district:'福田区',category:'nature',displayGroup:'natural',managementTypes:['自然保护区'],environmentTags:['河口红树林与湿地'],icon:'🦜',lon:114.023921,lat:22.519196,address:'福田区深圳湾东北岸',description:'深圳湾北岸的红树林湿地与候鸟栖息地。自然保护区属于自然保护地体系，与公园分类并列。',type:'自然保护区',tip:'候鸟家园'},
+      {id:'dapeng-geopark',name:'大鹏半岛国家地质公园',district:'大鹏新区',category:'nature',displayGroup:'natural',managementTypes:['国家级地质公园'],environmentTags:['山地森林','滨海沙滩'],icon:'🪨',lon:114.531238,lat:22.528571,address:'大鹏新区南澳地质公园路',description:'以火山地质遗迹、山海地貌和地质科普展示为特色的国家地质公园。',type:'国家级地质公园',tip:'山海地质奇观'},
+      {id:'fenghuang',name:'凤凰山森林公园',district:'宝安区',category:'nature',displayGroup:'natural',managementTypes:['森林公园'],environmentTags:['山地森林'],icon:'🦋',lon:113.848829,lat:22.672274,address:'宝安区福永街道凤凰村',description:'以山林步道、古寺人文和登高观景为特色的西部森林游憩地。',type:'森林公园',tip:'森林漫游'},
+      {id:'oct-wetland',name:'华侨城国家湿地公园',district:'南山区',category:'nature',displayGroup:'natural',managementTypes:['湿地公园'],environmentTags:['河口红树林与湿地'],icon:'🪷',lon:113.981088,lat:22.526312,address:'南山区白石路东8号附近',description:'位于城市建成区内的湿地保护与自然教育空间，水网、湿地植被和鸟类栖息地交织。',type:'湿地公园',tip:'城市湿地'},
+      {id:'maluan',name:'马峦山郊野公园',district:'坪山区',category:'nature',displayGroup:'natural',managementTypes:['郊野公园'],environmentTags:['山地森林','瀑布峡谷'],icon:'🥾',lon:114.328170,lat:22.638093,address:'坪山区马峦街道马峦山郊野公园',description:'以山林步道、溪谷和瀑布景观为特色的郊野游憩地。',type:'郊野公园',tip:'山野步道'},
+      {id:'tanglang',name:'塘朗山郊野公园',district:'南山区',category:'nature',displayGroup:'natural',managementTypes:['郊野公园'],environmentTags:['山地森林'],icon:'🐿️',lon:113.993789,lat:22.571178,address:'南山区龙珠六路尽头',description:'位于城市北部的山地郊野公园，林间步道连接多个登山入口和观景点。',type:'郊野公园',tip:'城市山野'},
+      {id:'xichong',name:'西涌沙滩',district:'大鹏新区',category:'nature',displayGroup:'natural',managementTypes:[],environmentTags:['滨海沙滩'],icon:'🌊',lon:114.534248,lat:22.472576,address:'大鹏新区南澳街道西涌社区',description:'深圳东部的长岸线沙滩与滨海游憩地。该地点按环境标签收录，未强行归入公园管理类型。',type:'滨海沙滩',tip:'海岸秘境'},
+      {id:'dongchong',name:'东涌沙滩',district:'大鹏新区',category:'nature',displayGroup:'natural',managementTypes:[],environmentTags:['滨海沙滩'],icon:'🐚',lon:114.583472,lat:22.487890,address:'大鹏新区南澳街道东涌社区',description:'大鹏半岛东南部的滨海沙滩和徒步目的地。该地点按环境标签收录，未强行归入公园管理类型。',type:'滨海沙滩',tip:'海岸徒步'},
+      {id:'xiaomeisha',name:'小梅沙海滨',district:'盐田区',category:'nature',displayGroup:'natural',managementTypes:[],environmentTags:['滨海沙滩'],icon:'🏝️',lon:114.327636,lat:22.600797,address:'盐田区盐梅路小梅沙段',description:'深圳东部的大鹏湾海滨休闲目的地，拥有沙滩、海湾和滨海度假设施。',type:'滨海沙滩',tip:'亲海时光'},
+      {id:'qiniang',name:'七娘山',district:'大鹏新区',category:'nature',displayGroup:'natural',managementTypes:['国家级地质公园'],environmentTags:['山地森林'],icon:'🏔️',lon:114.571796,lat:22.521358,address:'大鹏新区南澳街道七娘山',description:'大鹏半岛国家地质公园内的高山徒步目的地，山体森林与海岸地貌相邻。',type:'国家级地质公园',tip:'登高望海'},
+      {id:'biling-falls',name:'马峦山碧岭瀑布群',district:'坪山区',category:'nature',displayGroup:'natural',managementTypes:['郊野公园'],environmentTags:['瀑布峡谷','山地森林'],icon:'💦',lon:114.314800,lat:22.632500,address:'坪山区马峦山郊野公园碧岭入口一带',description:'马峦山溪谷中的瀑布群景观。地图点位取碧岭登山入口附近作为游览定位。',type:'郊野公园景点',tip:'溪谷瀑布'},
+      {id:'xiwan-mangrove',name:'西湾红树林公园',district:'宝安区',category:'nature',displayGroup:'natural',managementTypes:['湿地公园'],environmentTags:['河口红树林与湿地'],icon:'🦆',lon:113.833999,lat:22.593516,address:'宝安区金湾大道西湾红树林公园',description:'珠江口东岸的滨海湿地公园，可观赏红树林、滩涂和湾区日落。',type:'湿地公园',tip:'湾区湿地'},
+      {id:'fairy-lake',name:'仙湖植物园',district:'罗湖区',category:'nature',displayGroup:'natural',managementTypes:['城市公园（综合或专类）'],environmentTags:['山地森林'],icon:'🌼',lon:114.174834,lat:22.576476,address:'罗湖区莲塘仙湖路160号',description:'依山而建的植物专类园，汇集植物保育、自然教育和园林景观。',type:'城市公园（综合或专类）',tip:'植物探索'},
+      {id:'banu-oneavenue',name:'巴奴毛肚火锅（卓悦中心店）',district:'福田区',category:'city',displayGroup:'food',icon:'🍲',lon:114.066264,lat:22.536120,address:'福田区福华路与岗厦一路交叉口卓悦中心东区2楼L231号',description:'位于卓悦中心东区的连锁火锅门店，适合朋友聚餐或家庭用餐。',type:'连锁餐饮',tip:'火锅聚餐'},
+      {id:'dongmen-food',name:'东门商业步行街',district:'罗湖区',category:'city',displayGroup:'food',icon:'🍡',lon:114.119005,lat:22.545190,address:'罗湖区老街地铁站出入口步行约70米',description:'由步行街与小吃、餐饮巷区组成的热闹商圈，适合边逛边吃。',type:'美食商圈',tip:'街头觅食'},
+      {id:'yantian-food',name:'盐田海鲜食街',district:'盐田区',category:'city',displayGroup:'food',icon:'🦞',lon:114.278706,lat:22.585298,address:'盐田区盐田海鲜食街',description:'盐田海鲜餐饮集聚街区，可按同行人数和当日店铺情况挑选餐厅。',type:'美食街区',tip:'海鲜风味'}
+    ];
+    const groupMeta=[['natural','自然景区','🌿'],['culture','精神文化场所','🏮'],['mall','商场','🛍️'],['food','美食连锁店','🍜'],['company','企业','🏢'],['hospital','医院','🏥']];
+    const managementTypes=['自然保护区','风景名胜区','国家级地质公园','森林公园','湿地公园','郊野公园','城市公园（综合或专类）'];
+    const environmentTags=['山地森林','滨海沙滩','河口红树林与湿地','瀑布峡谷'];
+    const recommendationProfiles={
+      world:{experiences:['风景','精神文化'],crowd:'人流密集',setting:'室外',price:'收费',parties:['和朋友','和家人']},
+      oct:{experiences:['美食','风景'],crowd:'人流密集',setting:'室外',price:'都可以',parties:['和朋友','和家人']},
+      talent:{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友','和家人']},
+      civic:{experiences:['精神文化'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友','和家人']},
+      pingan:{experiences:['风景','精神文化'],crowd:'人流密集',setting:'室内',price:'收费',parties:['和朋友','和家人']},
+      lianhua:{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友','和家人']},
+      dafen:{experiences:['精神文化'],crowd:'人流密集',setting:'室外',price:'免费',parties:['自己','和朋友']},
+      dameisha:{experiences:['风景'],crowd:'人流密集',setting:'室外',price:'都可以',parties:['和朋友','和家人']},
+      fortress:{experiences:['精神文化','风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友','和家人']},
+      wutong:{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友']},
+      'futian-reserve':{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友']},
+      'dapeng-geopark':{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['和朋友','和家人']},
+      fenghuang:{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友','和家人']},
+      'oct-wetland':{experiences:['风景','精神文化'],crowd:'人流稀疏',setting:'室外',price:'收费',parties:['自己','和朋友','和家人']},
+      maluan:{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友']},
+      tanglang:{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友']},
+      xichong:{experiences:['风景'],crowd:'人流密集',setting:'室外',price:'都可以',parties:['和朋友','和家人']},
+      dongchong:{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'都可以',parties:['自己','和朋友']},
+      xiaomeisha:{experiences:['风景'],crowd:'人流密集',setting:'室外',price:'收费',parties:['和朋友','和家人']},
+      qiniang:{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'都可以',parties:['自己','和朋友']},
+      'biling-falls':{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友']},
+      'xiwan-mangrove':{experiences:['风景'],crowd:'人流稀疏',setting:'室外',price:'免费',parties:['自己','和朋友','和家人']},
+      'fairy-lake':{experiences:['风景','精神文化'],crowd:'人流密集',setting:'室外',price:'收费',parties:['和朋友','和家人']},
+      'banu-oneavenue':{experiences:['美食'],crowd:'人流密集',setting:'室内',price:'收费',parties:['和朋友','和家人']},
+      'dongmen-food':{experiences:['美食','精神文化'],crowd:'人流密集',setting:'室外',price:'收费',parties:['自己','和朋友','和家人']},
+      'yantian-food':{experiences:['美食','风景'],crowd:'人流密集',setting:'室内',price:'收费',parties:['和朋友','和家人']}
+    };
+    const groupOn=Object.fromEntries(groupMeta.map(([key])=>[key,false]));let managementFilter=null;const environmentFilter=new Set();let naturalTab=null;
+    const recommendationIds=new Set();
+    const list=document.getElementById('poiList'),detail=document.getElementById('detail'),groupContainer=document.getElementById('displayGroups'),naturalFilters=document.getElementById('naturalFilters');let zoom=1;
+    const hash=location.hash.slice(1);let selected=places.some(p=>p.id===hash)?hash:null;
+    function getVisiblePlaces(){return places.filter(p=>recommendationIds.has(p.id)||(groupOn[p.displayGroup]&&(p.displayGroup!=='natural'||((!managementFilter||p.managementTypes?.includes(managementFilter))&&(!environmentFilter.size||p.environmentTags?.some(tag=>environmentFilter.has(tag)))))))}
+    function renderDetail(p){detail.classList.toggle('has-place',Boolean(p));if(!p){detail.innerHTML='<div class="empty-detail"><div><strong>先从地图开始探索</strong>点击下方“显示”，打开地点类别后，地图标记和地点介绍会同步更新。</div></div>';return}detail.innerHTML=`<div class="detail-hero"><span class="hero-sun"></span><span class="hero-burst" aria-hidden="true">✦</span><span class="hero-shape" aria-hidden="true">${p.icon}</span><span class="hero-label">${p.tip}</span></div><div class="detail-body"><div class="detail-kicker"><span>${p.district} · ${p.type}</span><span class="tag">精选地点</span></div><h2>${p.name}</h2><p class="address">⌖　${p.address}</p><p class="description">${p.description}</p><div class="detail-foot"><span>深游图精选地点</span><a class="external" href="https://maps.apple.com/?q=${encodeURIComponent(p.name+' 深圳')}" target="_blank" rel="noreferrer">在地图中查看 ↗</a></div></div>`}
+    function render(){const visible=getVisiblePlaces();if(!visible.some(p=>p.id===selected))selected=visible[0]?.id||null;list.innerHTML='';document.getElementById('visibleCount').textContent=String(visible.length);for(const p of visible){const row=document.createElement('button');row.type='button';row.className='poi-row'+(p.id===selected?' active':'');row.setAttribute('aria-pressed',String(p.id===selected));row.innerHTML=`<span class="poi-emoji" aria-hidden="true">${p.icon}</span><span>${p.name}</span>`;row.addEventListener('click',()=>select(p.id));list.append(row)}if(!visible.length){const message=groupMeta.some(([key])=>groupOn[key])?'所选类别暂无地点，内容正在整理中。':'打开“显示”并选择地点类别，地图标记会在这里同步列出。';list.innerHTML=`<div class="empty-list">${message}</div>`}renderDetail(places.find(p=>p.id===selected));window.cityMap3D?.setSelected(selected);window.cityMap3D?.renderPlaces?.()}
+    function select(id){selected=id;render();if(id)history.replaceState(null,'','#'+id);else history.replaceState(null,'',location.pathname+location.search)}
+    function renderFilters(){groupContainer.innerHTML='';for(const [key,label,icon] of groupMeta){const row=document.createElement('div');row.className='display-group';const text=document.createElement('label');text.textContent=`${icon} ${label}`;text.htmlFor=`switch-${key}`;const toggle=document.createElement('button');toggle.id=`switch-${key}`;toggle.type='button';toggle.className='switch';toggle.setAttribute('role','switch');toggle.setAttribute('aria-checked',String(groupOn[key]));toggle.setAttribute('aria-label',`显示${label}`);toggle.addEventListener('click',()=>{groupOn[key]=!groupOn[key];if(key==='natural'&&!groupOn.natural){managementFilter=null;environmentFilter.clear();naturalTab=null}renderFilters();render()});row.append(text,toggle);groupContainer.append(row)}naturalFilters.hidden=!groupOn.natural;document.querySelectorAll('[data-filter-tab]').forEach(button=>button.setAttribute('aria-pressed',String(naturalTab===button.dataset.filterTab)));const management=document.getElementById('managementOptions'),environment=document.getElementById('environmentOptions');management.hidden=naturalTab!=='management';environment.hidden=naturalTab!=='environment';const hint=document.getElementById('displayHint');hint.textContent=naturalTab==='management'?'管理类型为单选；选择“全部类型”可清除该筛选。':naturalTab==='environment'?'环境标签可多选；同时选择多个标签时，显示匹配任一标签的地点。':'打开类别开关后，地图会显示该类地点；不同类别可同时显示。';management.innerHTML='';environment.innerHTML='';if(naturalTab==='management'){for(const type of ['全部类型',...managementTypes]){const button=document.createElement('button');button.type='button';button.className='filter-chip'+((type==='全部类型'?!managementFilter:managementFilter===type)?' active':'');button.textContent=type;button.setAttribute('aria-pressed',String(type==='全部类型'?!managementFilter:managementFilter===type));button.addEventListener('click',()=>{managementFilter=type==='全部类型'?null:type;renderFilters();render()});management.append(button)}}if(naturalTab==='environment'){for(const tag of environmentTags){const button=document.createElement('button');button.type='button';button.className='filter-chip'+(environmentFilter.has(tag)?' active':'');button.textContent=tag;button.setAttribute('aria-pressed',String(environmentFilter.has(tag)));button.addEventListener('click',()=>{environmentFilter.has(tag)?environmentFilter.delete(tag):environmentFilter.add(tag);renderFilters();render()});environment.append(button)}const clear=document.createElement('button');clear.type='button';clear.className='filter-chip'+(!environmentFilter.size?' active':'');clear.textContent='全部标签';clear.setAttribute('aria-pressed',String(!environmentFilter.size));clear.addEventListener('click',()=>{environmentFilter.clear();renderFilters();render()});environment.append(clear)}}
+    document.querySelectorAll('[data-filter-tab]').forEach(button=>button.addEventListener('click',()=>{naturalTab=naturalTab===button.dataset.filterTab?null:button.dataset.filterTab;renderFilters()}));
+    const displayToggle=document.getElementById('displayToggle'),displayPanel=document.getElementById('displayPanel'),displayDock=document.querySelector('.display-dock'),drawerScrim=document.getElementById('drawerScrim');
+    function setCategoryDrawer(open){displayToggle.setAttribute('aria-expanded',String(open));displayDock.classList.toggle('open',open);displayPanel.hidden=!open;drawerScrim.hidden=!open}
+    displayToggle.addEventListener('click',()=>setCategoryDrawer(displayToggle.getAttribute('aria-expanded')!=='true'));
+    drawerScrim.addEventListener('click',()=>setCategoryDrawer(false));
+    document.getElementById('openCategoryDrawer').addEventListener('click',()=>setCategoryDrawer(true));
+    document.getElementById('openRecommendations').addEventListener('click',()=>document.getElementById('recommendOpen').click());
+    document.getElementById('openPopularPlaces').addEventListener('click',()=>document.querySelector('.poi-list').classList.toggle('open'));
+    function activateRail(id){document.querySelectorAll('.rail-button').forEach(button=>button.classList.toggle('active',button.id===id))}
+    document.getElementById('railMap').addEventListener('click',()=>{activateRail('railMap');document.querySelector('.map-shell').scrollIntoView({behavior:'smooth',block:'start'})});
+    document.getElementById('railCategories').addEventListener('click',()=>{activateRail('railCategories');const button=document.getElementById('displayToggle');if(button.getAttribute('aria-expanded')!=='true')button.click();document.querySelector('.display-dock').scrollIntoView({behavior:'smooth',block:'center'})});
+    document.getElementById('railRecommend').addEventListener('click',()=>{activateRail('railRecommend');document.getElementById('recommendOpen').click()});
+    document.getElementById('railReset').addEventListener('click',()=>{activateRail('railMap');document.getElementById('resetMap').click()});
+    const recommendDialog=document.getElementById('recommendDialog'),recommendForm=document.getElementById('recommendForm'),recommendResults=document.getElementById('recommendResults'),locationMessage=document.getElementById('locationMessage'),manualStart=document.getElementById('manualStart'),maxDistance=document.getElementById('maxDistance'),distanceAny=document.getElementById('distanceAny'),distanceValue=document.getElementById('distanceValue');
+    const travelModes={步行:{amap:'walk',factor:1.25,speed:4.5,extra:0},骑行:{amap:'ride',factor:1.2,speed:14,extra:0},公交:{amap:'bus',factor:1.38,speed:18,extra:10},驾车:{amap:'car',factor:1.35,speed:28,extra:5}};
+    function preferencesFromForm(){const values=new FormData(recommendForm);return{experience:values.get('experience')||'都可以',crowd:values.get('crowd')||'都可以',setting:values.get('setting')||'都可以',price:values.get('price')||'都可以',party:values.get('party')||'都可以',mode:values.get('mode')||'都可以',maxDistance:distanceAny.checked?null:Number(maxDistance.value)}}
+    function updateDistanceControl(){maxDistance.disabled=distanceAny.checked;distanceValue.textContent=distanceAny.checked?'不限':`${maxDistance.value} 公里`}
+    maxDistance.addEventListener('input',updateDistanceControl);distanceAny.addEventListener('change',updateDistanceControl);updateDistanceControl();
+    function matchesPreferences(place,prefs,distance){const profile=recommendationProfiles[place.id]||{};return(prefs.experience==='都可以'||profile.experiences?.includes(prefs.experience))&&(prefs.crowd==='都可以'||profile.crowd===prefs.crowd)&&(prefs.setting==='都可以'||profile.setting===prefs.setting)&&(prefs.price==='都可以'||profile.price===prefs.price)&&(prefs.party==='都可以'||profile.parties?.includes(prefs.party))&&(prefs.maxDistance===null||distance<=prefs.maxDistance)}
+    function preferenceScore(place,prefs,distance){const profile=recommendationProfiles[place.id]||{};let score=0;for(const[key,value]of[['experience',prefs.experience],['crowd',prefs.crowd],['setting',prefs.setting],['price',prefs.price],['party',prefs.party]]){if(value==='都可以')continue;const matched=key==='experience'?profile.experiences?.includes(value):key==='party'?profile.parties?.includes(value):profile[key]===value;if(key==='price'&&profile.price==='都可以')continue;score+=matched?5:-2.5}if(prefs.maxDistance!==null)score+=distance<=prefs.maxDistance?3:-4;return score}
+    function gcjTransformLat(x,y){let value=-100+2*x+3*y+.2*y*y+.1*x*y+.2*Math.sqrt(Math.abs(x));value+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;value+=(20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3;value+=(160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3;return value}
+    function gcjTransformLon(x,y){let value=300+x+2*y+.1*x*x+.1*x*y+.1*Math.sqrt(Math.abs(x));value+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;value+=(20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3;value+=(150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3;return value}
+    function toGcj02(lon,lat){if(lon<72.004||lon>137.8347||lat<.8293||lat>55.8271)return{lon,lat};const a=6378245,ee=.006693421622965943,x=lon-105,y=lat-35;let dLat=gcjTransformLat(x,y),dLon=gcjTransformLon(x,y),rad=lat/180*Math.PI,sin=Math.sin(rad),magic=1-ee*sin*sin,sqrt=Math.sqrt(magic);dLat=dLat*180/((a*(1-ee))/(magic*sqrt)*Math.PI);dLon=dLon*180/(a/sqrt*Math.cos(rad)*Math.PI);return{lon:lon+dLon,lat:lat+dLat}}
+    function distanceKm(a,b){const rad=value=>value*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),lat1=rad(a.lat),lat2=rad(b.lat),h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
+    function formatDistance(km){return km<1?`${Math.max(50,Math.round(km*1000/10)*10)} 米`:`${km.toFixed(1)} 公里`}
+    function amapRouteUrl(origin,place,mode){const link=new URL('https://uri.amap.com/navigation');link.searchParams.set('from',`${origin.lon.toFixed(6)},${origin.lat.toFixed(6)},${origin.name}`);link.searchParams.set('to',`${place.lon.toFixed(6)},${place.lat.toFixed(6)},${place.name}`);link.searchParams.set('mode',travelModes[mode].amap);link.searchParams.set('coordinate','gaode');link.searchParams.set('callnative','0');return link.href}
+    function renderRecommendations(origin,prefs){const ranked=places.map(place=>({place,distance:distanceKm(origin,place),profile:recommendationProfiles[place.id]||{}}));const exact=ranked.filter(item=>matchesPreferences(item.place,prefs,item.distance));const broadened=exact.length<3;const pool=(broadened?ranked:exact).sort((a,b)=>preferenceScore(b.place,prefs,b.distance)-preferenceScore(a.place,prefs,a.distance)||a.distance-b.distance).slice(0,3);recommendationIds.clear();for(const item of pool)recommendationIds.add(item.place.id);selected=pool[0]?.place.id||null;render();if(selected)history.replaceState(null,'','#'+selected);const modeFor=item=>prefs.mode!=='都可以'?prefs.mode:item.distance<1.8?'步行':item.distance<7?'公交':'驾车';const rows=pool.map(({place,distance,profile})=>{const mode=modeFor({distance}),config=travelModes[mode],routeDistance=distance*config.factor,minutes=Math.max(1,Math.round(routeDistance/config.speed*60+config.extra)),outside=prefs.maxDistance!==null&&distance>prefs.maxDistance,match=matchesPreferences(place,prefs,distance),badges=[profile.experiences?.[0],profile.setting,profile.price==='都可以'?'费用依现场':profile.price].filter(Boolean).map(label=>`<span class="recommend-badge">${label}</span>`).join('');return `<article class="recommend-card" data-card-place="${place.id}"><div class="recommend-card-head"><div class="recommend-place"><span class="recommend-icon" aria-hidden="true">${place.icon}</span><div><h3>${place.name}</h3><p>${place.district} · ${place.type}</p></div></div><div class="recommend-badges">${badges}${outside?'<span class="recommend-badge">超出距离备选</span>':match?'<span class="recommend-badge">符合所选偏好</span>':'<span class="recommend-badge">补充推荐</span>'}</div></div><div class="recommend-route"><strong>路线：${origin.name} → ${place.name}</strong><div class="recommend-route-meta">${mode} · 直线 ${formatDistance(distance)} · 路线约 ${formatDistance(routeDistance)} · 约 ${minutes} 分钟</div></div><div class="recommend-card-actions"><button class="recommend-select" type="button" data-show-place="${place.id}">在深游图中定位 ↗</button><a class="recommend-nav" href="${amapRouteUrl(origin,place,mode)}" target="_blank" rel="noreferrer">打开高德路线 ↗</a></div></article>`}).join('');const radiusText=prefs.maxDistance===null?'不限':`${prefs.maxDistance} 公里内`;recommendResults.innerHTML=`<p class="recommend-summary">以<strong>${origin.name}</strong>为起点，按“${prefs.experience}”和${radiusText}排序。${broadened?'严格匹配不足 3 个，已按偏好相似度补充备选，满足至少 3 条建议。':''}</p>${rows}<div class="recommend-links"><a href="https://www.chelaile.net.cn/cities/shenzhen" target="_blank" rel="noreferrer">车来了深圳公交 ↗</a><a href="https://www.shenzhentong.com/" target="_blank" rel="noreferrer">深圳通乘车码 ↗</a><a href="https://jtys.sz.gov.cn/zwgk/ggqsydw/szt/index.html" target="_blank" rel="noreferrer">交通局·深圳通服务 ↗</a><a href="https://tocc.jtys.sz.gov.cn:10001/#/rt/road" target="_blank" rel="noreferrer">深圳实时路况 ↗</a></div><p class="recommend-caveat">人流、环境和费用为地点常态标签，不是实时数据；路线长度与时间为直线距离折算的估算。实际导航路线由高德地图生成；公交到站信息请在车来了 App 查询，路况页面展示道路状况。</p><div class="recommend-actions"><button class="recommend-action" id="editPreferences" type="button">修改偏好</button><button class="recommend-action primary" id="closeResults" type="button">完成</button></div>`;recommendForm.hidden=true;recommendResults.hidden=false;recommendResults.querySelectorAll('[data-show-place]').forEach(button=>button.addEventListener('click',()=>select(button.dataset.showPlace)));document.getElementById('editPreferences').addEventListener('click',()=>{recommendResults.hidden=true;recommendForm.hidden=false});document.getElementById('closeResults').addEventListener('click',()=>recommendDialog.close())}
+    function showLocationFallback(message){locationMessage.textContent=`${message} 你可以允许浏览器定位后重试，或使用深圳市民中心作为示例起点。`;locationMessage.hidden=false;manualStart.hidden=false;document.getElementById('recommendSubmit').disabled=false;document.getElementById('recommendSubmit').textContent='重新获取位置'}
+    document.getElementById('recommendOpen').addEventListener('click',()=>{recommendForm.hidden=false;recommendResults.hidden=true;locationMessage.hidden=true;manualStart.hidden=true;document.getElementById('recommendSubmit').disabled=false;document.getElementById('recommendSubmit').textContent='确定并获取位置';recommendDialog.showModal()});
+    document.getElementById('recommendClose').addEventListener('click',()=>recommendDialog.close());
+    recommendForm.addEventListener('submit',event=>{event.preventDefault();const prefs=preferencesFromForm();locationMessage.hidden=true;manualStart.hidden=true;document.getElementById('recommendSubmit').disabled=true;document.getElementById('recommendSubmit').textContent='正在获取位置…';if(!navigator.geolocation){showLocationFallback('当前浏览器无法获取位置。');return}navigator.geolocation.getCurrentPosition(position=>{const point=toGcj02(position.coords.longitude,position.coords.latitude);renderRecommendations({...point,name:'当前位置'},prefs)},error=>{const reason=error.code===1?'你未授予定位权限。':error.code===3?'获取位置超时。':'暂时无法读取当前位置。';showLocationFallback(reason)},{enableHighAccuracy:false,timeout:12000,maximumAge:180000})});
+    manualStart.addEventListener('click',()=>{const start=places.find(place=>place.id==='civic');renderRecommendations({lon:start.lon,lat:start.lat,name:'市民中心（示例起点）'},preferencesFromForm())});
+    function setZoom(next){zoom=Math.min(3.6,Math.max(.72,next));window.cityMap3D?.setZoom(zoom)}
+    window.cityQuest={places,getVisiblePlaces,getSelected:()=>selected,select};
+    document.getElementById('zoomIn').addEventListener('click',()=>setZoom(zoom*1.18));document.getElementById('zoomOut').addEventListener('click',()=>setZoom(zoom/1.18));document.getElementById('resetMap').addEventListener('click',()=>window.cityMap3D?.reset());
+    window.addEventListener('city-map-zoom',event=>{zoom=event.detail});
+    renderFilters();render();
+    const installButton=document.getElementById('installButton'),installHelp=document.getElementById('installHelp'),installHelpText=document.getElementById('installHelpText');let installPrompt=null;
+    const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+    if(!isStandalone&&location.protocol!=='file:'){installButton.hidden=false;installButton.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true;return}installHelpText.textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?'在 Safari 中打开本页面，点“分享”，再选择“添加到主屏幕”。':'在浏览器菜单中选择“安装深游图”或“添加到主屏幕”。安装后可像普通应用一样启动，也支持离线浏览。';installHelp.showModal()})}
+    window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installButton.hidden=false});
+    window.addEventListener('appinstalled',()=>{installButton.hidden=true;installPrompt=null});
+    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+  </script>
+  <script src="./3d-map.js?v=1.0.1"></script>
+</body>
+</html>

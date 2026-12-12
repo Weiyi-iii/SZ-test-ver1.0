@@ -37,6 +37,13 @@
 
 成功部署后，项目网址通常为 `https://weiyi-iii.github.io/SZ-test-ver1.0/`；以工作流部署结果显示的网址为准。
 
+## 应用版本
+
+- 原版 1.0：[`/`](https://weiyi-iii.github.io/SZ-test-ver1.0/)
+- 深色全屏地图新版 1.0.1：[`/SZ-test-ver1.0.1/`](https://weiyi-iii.github.io/SZ-test-ver1.0/SZ-test-ver1.0.1/)
+
+两个版本分别保留独立的静态文件和离线缓存。
+
 ## 发布说明
 
 此包是跨平台可安装的 PWA，不是已签名的 Windows 安装程序、Android APK 或 App Store 应用。若需商店上架或原生安装包，还需按目标平台进行构建、签名与发布。
